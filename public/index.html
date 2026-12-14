@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AquaGuard AI</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+
+    <aside class="side">
+      <header class="brand">
+        <div>
+          <h1>AquaGuard AI</h1>
+          <p>Şəhər su şəbəkəsinin canlı vəziyyəti</p>
+        </div>
+        <button id="reportBtn" class="btn btn-primary" type="button">Problem bildir</button>
+      </header>
+
+      <section id="announceWrap" hidden>
+        <h2>Rəsmi elanlar</h2>
+        <ul id="announcements" class="announce-list"></ul>
+      </section>
+
+      <section class="summary" id="summary" aria-label="Ümumi vəziyyət"></section>
+      <p id="asOf" class="as-of"></p>
+      <p id="demoNote" class="demo-note" hidden>Sensor datası yüklənmədi. İnterneti yoxlayıb səhifəni yeniləyin.</p>
+
+      <section>
+        <h2>Bildirişlər</h2>
+        <ul id="alerts" class="alerts">
+          <li class="empty">Yüklənir…</li>
+        </ul>
+      </section>
+
+      <section id="detail" class="detail" hidden>
+        <div class="detail-head">
+          <div>
+            <h2 id="detailName"></h2>
+            <p id="detailStatus"></p>
+          </div>
+          <button id="detailClose" class="btn btn-ghost" type="button" aria-label="Bağla">Bağla</button>
+        </div>
+        <div class="readings" id="readings"></div>
+        <h3>Təzyiq, bu gün</h3>
+        <div id="chartPressure" class="chart"></div>
+        <h3>Axın sürəti, bu gün</h3>
+        <div id="chartFlow" class="chart"></div>
+        <h3>Drenaj doluluğu, bu gün</h3>
+        <div id="chartDrain" class="chart"></div>
+      </section>
+    </aside>
+
+    <main class="mapwrap">
+      <div id="map" role="application" aria-label="Risk xəritəsi"></div>
+      <div class="legend" aria-label="İşarələr">
+        <span><i class="dot dot-high"></i>Təcili</span>
+        <span><i class="dot dot-medium"></i>Diqqət</span>
+        <span><i class="dot dot-low"></i>Normal</span>
+      </div>
+    </main>
+
+  </div>
+
+  <dialog id="reportDialog" class="dialog">
+    <form id="reportForm" method="dialog">
+      <h2>Problem bildir</h2>
+      <p class="hint">Küçədə su sızması, boru nasazlığı və ya daşqın görürsünüzsə, şəkil çəkib göndərin. Sistem şəkli təhlil edib təcili dərəcəni müəyyən edəcək.</p>
+
+      <label class="file" for="photo">
+        <span id="fileLabel">Şəkil seçin</span>
+        <input id="photo" name="photo" type="file" accept="image/*" capture="environment" required>
+      </label>
+      <img id="preview" class="preview" alt="Seçilmiş şəklin önizləməsi" hidden>
+
+      <label class="field" for="note">
+        <span>Qeyd (istəyə görə)</span>
+        <textarea id="note" name="note" rows="2" maxlength="500" placeholder="Məs.: Binanın qarşısında, 2 saatdır axır"></textarea>
+      </label>
+
+      <label class="check">
+        <input id="useLocation" type="checkbox" checked>
+        <span>Yerimi əlavə et (ekipaj ünvanı tez tapsın)</span>
+      </label>
+
+      <div id="reportResult" class="result" hidden></div>
+
+      <div class="dialog-actions">
+        <button id="reportCancel" class="btn btn-ghost" type="button">Bağla</button>
+        <button id="reportSend" class="btn btn-primary" type="submit">Bildirişi göndər</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="sensors.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

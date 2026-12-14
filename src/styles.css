@@ -1,0 +1,270 @@
+@import url("https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;700&display=swap");
+
+:root {
+  --lavender-300: hsl(237, 18%, 59%);
+  --pink-100: hsl(345, 95%, 68%);
+  --white: hsl(0, 0%, 100%);
+  --slate-700: hsl(236, 21%, 26%);
+  --slate-800: hsl(235, 16%, 14%);
+  --slate-900: hsl(234, 17%, 12%);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Red Hat Text", sans-serif;
+  font-size: 14px;
+  color: var(--white);
+  background: url("/image1/pattern-hills.svg") center bottom / 100% auto
+      no-repeat,
+    url("/image1/bg-stars.svg") center top / cover no-repeat,
+    linear-gradient(var(--slate-900), var(--slate-800));
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8rem 1rem 2rem;
+  text-align: center;
+}
+
+h1 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+}
+
+.countdown {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: 6.5rem;
+}
+
+.unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.card {
+  position: relative;
+  width: 148px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    to bottom,
+    hsl(236, 21%, 30%) 50%,
+    var(--slate-700) 50%
+  );
+  border-radius: 10px;
+  box-shadow: 0 7px 0 var(--slate-900);
+  perspective: 600px;
+  overflow: hidden;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--slate-900);
+  transform: translateY(-50%);
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+      circle at left center,
+      var(--slate-900) 5px,
+      transparent 6px
+    ),
+    radial-gradient(
+      circle at right center,
+      var(--slate-900) 5px,
+      transparent 6px
+    );
+}
+
+.number {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  font-size: 5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--pink-100);
+  transform-origin: center;
+  backface-visibility: hidden;
+}
+
+.flip {
+  animation: flip 0.6s ease-in-out;
+}
+
+@keyframes flip {
+  0% {
+    transform: rotateX(90deg);
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+
+  100% {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+.label {
+  margin-top: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--lavender-300);
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.socials {
+  list-style: none;
+  display: flex;
+  gap: 2rem;
+}
+
+.social {
+  display: block;
+  width: 24px;
+  height: 24px;
+  color: var(--lavender-300);
+  transition: color 0.3s ease;
+}
+
+.social svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.social:hover,
+.social:focus-visible {
+  color: var(--pink-100);
+  outline: none;
+}
+
+.attribution {
+  font-size: 0.6875rem;
+}
+
+.attribution a {
+  color: var(--lavender-300);
+}
+
+@media (max-width: 900px) {
+  .countdown {
+    gap: 1.5rem;
+  }
+
+  .card {
+    width: 110px;
+    height: 105px;
+  }
+
+  .number {
+    font-size: 3.8rem;
+  }
+}
+
+/* Telefon */
+@media (max-width: 600px) {
+  .page {
+    padding: 8.5rem 0.5rem 2rem;
+  }
+
+  h1 {
+    font-size: 1rem;
+    letter-spacing: 0.25em;
+  }
+
+  .countdown {
+    width: 100%;
+    gap: 0.7rem;
+    margin-top: 4rem;
+  }
+
+  .card {
+    width: 65px;
+    height: 75px;
+    border-radius: 6px;
+  }
+
+  .number {
+    font-size: 2.3rem;
+  }
+
+  .label {
+    margin-top: 1rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+  }
+
+  .socials {
+    gap: 1.5rem;
+  }
+
+  .footer {
+    padding-top: 3rem;
+  }
+
+  .attribution {
+    font-size: 0.6rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .countdown {
+    gap: 0.4rem;
+  }
+
+  .card {
+    width: 58px;
+    height: 68px;
+  }
+
+  .number {
+    font-size: 2rem;
+  }
+
+  .label {
+    font-size: 0.52rem;
+    letter-spacing: 0.08em;
+  }
+}

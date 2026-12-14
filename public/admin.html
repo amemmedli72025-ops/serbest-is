@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>AquaGuard AI · Admin</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Giriş ekranı -->
+  <section id="loginView" class="gate" hidden>
+    <form id="loginForm" class="gate-card">
+      <h1>AquaGuard AI</h1>
+      <p class="hint">Admin paneli. Davam etmək üçün daxil olun.</p>
+      <label class="field" for="email">
+        <span>E-poçt</span>
+        <input id="email" type="email" autocomplete="username" required>
+      </label>
+      <label class="field" for="password">
+        <span>Şifrə</span>
+        <input id="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="loginError" class="form-error" role="alert" hidden></p>
+      <button id="loginBtn" class="btn btn-primary" type="submit">Daxil ol</button>
+      <a class="back-link" href="/">← İctimai xəritəyə qayıt</a>
+    </form>
+  </section>
+
+  <!-- Mesaj ekranı: admin deyil / konfiqurasiya yoxdur -->
+  <section id="messageView" class="gate" hidden>
+    <div class="gate-card">
+      <h1>AquaGuard AI</h1>
+      <p id="messageText" class="hint"></p>
+      <button id="messageLogout" class="btn btn-ghost" type="button" hidden>Çıxış</button>
+      <a class="back-link" href="/">← İctimai xəritəyə qayıt</a>
+    </div>
+  </section>
+
+  <!-- Admin paneli -->
+  <div id="dashView" class="app" hidden>
+    <aside class="side">
+      <header class="brand">
+        <div>
+          <h1>Admin paneli</h1>
+          <p id="whoami"></p>
+        </div>
+        <button id="logoutBtn" class="btn btn-ghost" type="button">Çıxış</button>
+      </header>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab" role="tab" type="button" data-tab="reports" aria-selected="true">Bildirişlər <span id="tabCountReports" class="tab-count"></span></button>
+        <button class="tab" role="tab" type="button" data-tab="announce" aria-selected="false">Elanlar <span id="tabCountAnnounce" class="tab-count"></span></button>
+        <button class="tab" role="tab" type="button" data-tab="sensors" aria-selected="false">Sensorlar <span id="tabCountSensors" class="tab-count"></span></button>
+      </nav>
+
+      <!-- ===== TAB: Vətəndaş bildirişləri ===== -->
+      <div class="tabpanel" data-panel="reports">
+        <section class="summary" id="adminSummary" aria-label="Bildirişlərin vəziyyəti"></section>
+
+        <section id="reportDetail" class="detail" hidden>
+          <div class="detail-head">
+            <div>
+              <h2 id="rdTitle"></h2>
+              <p id="rdMeta"></p>
+            </div>
+            <button id="rdClose" class="btn btn-ghost" type="button">Bağla</button>
+          </div>
+          <a id="rdPhotoLink" target="_blank" rel="noopener" hidden>
+            <img id="rdPhoto" class="preview rd-photo" alt="Vətəndaşın göndərdiyi şəkil">
+          </a>
+          <p id="rdNoPhoto" class="hint" hidden>Şəkil yoxdur.</p>
+          <h3>AI təhlili</h3>
+          <p id="rdDesc"></p>
+          <div id="rdNoteWrap" hidden>
+            <h3>Vətəndaşın qeydi</h3>
+            <p id="rdNote"></p>
+          </div>
+          <p id="rdLocation" class="rd-location"></p>
+
+          <form id="rdForm" class="rd-form">
+            <label class="field" for="rdStatus">
+              <span>Status</span>
+              <select id="rdStatus">
+                <option value="new">Yeni</option>
+                <option value="in_progress">İcrada</option>
+                <option value="resolved">Həll olunub</option>
+                <option value="rejected">Rədd edildi</option>
+              </select>
+            </label>
+            <label class="field" for="rdAdminNote">
+              <span>Daxili qeyd</span>
+              <textarea id="rdAdminNote" rows="2" maxlength="1000" placeholder="Məs.: Ekipaj 3 göndərildi"></textarea>
+            </label>
+            <p id="rdMsg" class="hint" role="status"></p>
+            <div class="dialog-actions">
+              <button id="rdDelete" class="btn btn-danger" type="button">Sil</button>
+              <button id="rdAnnounce" class="btn btn-ghost" type="button">Elan hazırla</button>
+              <button id="rdSave" class="btn btn-primary" type="submit">Yadda saxla</button>
+            </div>
+          </form>
+        </section>
+
+        <section>
+          <div class="list-head">
+            <h2>Vətəndaş bildirişləri</h2>
+            <select id="statusFilter" aria-label="Statusa görə süz">
+              <option value="open">Açıq olanlar</option>
+              <option value="all">Hamısı</option>
+              <option value="new">Yeni</option>
+              <option value="in_progress">İcrada</option>
+              <option value="resolved">Həll olunub</option>
+              <option value="rejected">Rədd edildi</option>
+            </select>
+          </div>
+          <ul id="reportList" class="alerts">
+            <li class="empty">Yüklənir…</li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- ===== TAB: Rəsmi elanlar ===== -->
+      <div class="tabpanel" data-panel="announce" hidden>
+        <section class="detail">
+          <h2>Yeni elan göndər</h2>
+          <form id="anForm" class="rd-form an-form">
+            <label class="field" for="anArea">
+              <span>1. Problemli ərazi</span>
+              <select id="anArea"></select>
+            </label>
+            <p id="anPickHint" class="pick-hint" hidden>Xəritədə ərazinin mərkəzinə klikləyin.</p>
+
+            <label class="field" for="anTemplate">
+              <span>2. Şablon</span>
+              <select id="anTemplate">
+                <option value="">— Şablon seçin (istəyə görə) —</option>
+                <option value="outage">Qəza-bərpa: su verilişi dayandırılıb</option>
+                <option value="lowpressure">Aşağı su təzyiqi</option>
+                <option value="flood">Daşqın xəbərdarlığı</option>
+                <option value="planned">Planlı profilaktik işlər</option>
+                <option value="restored">Su verilişi bərpa olunub</option>
+              </select>
+            </label>
+
+            <div class="row2">
+              <label class="field" for="anLevel">
+                <span>Səviyyə</span>
+                <select id="anLevel">
+                  <option value="danger">Təcili</option>
+                  <option value="warning" selected>Xəbərdarlıq</option>
+                  <option value="info">Məlumat</option>
+                </select>
+              </label>
+              <label class="field" for="anDuration">
+                <span>Müddət</span>
+                <select id="anDuration">
+                  <option value="2">2 saat</option>
+                  <option value="6" selected>6 saat</option>
+                  <option value="12">12 saat</option>
+                  <option value="24">1 gün</option>
+                  <option value="72">3 gün</option>
+                  <option value="">Müddətsiz</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field" for="anTitle">
+              <span>Başlıq</span>
+              <input id="anTitle" maxlength="120" required>
+            </label>
+            <label class="field" for="anMessage">
+              <span>Mətn</span>
+              <textarea id="anMessage" rows="4" maxlength="1000" required></textarea>
+            </label>
+
+            <div class="row2">
+              <label class="field" for="anAreaName">
+                <span>Ərazinin adı</span>
+                <input id="anAreaName" maxlength="120" placeholder="Məs.: Azadlıq prospekti">
+              </label>
+              <label class="field" for="anRadius">
+                <span>Radius (m)</span>
+                <input id="anRadius" type="number" min="50" max="20000" step="50" value="600">
+              </label>
+            </div>
+
+            <p id="anMsg" class="hint" role="status"></p>
+            <div class="dialog-actions">
+              <button id="anReset" class="btn btn-ghost" type="button">Təmizlə</button>
+              <button id="anSend" class="btn btn-primary" type="submit">Elanı göndər</button>
+            </div>
+          </form>
+        </section>
+
+        <section>
+          <div class="list-head">
+            <h2>Elanlar</h2>
+            <select id="anFilter" aria-label="Elanları süz">
+              <option value="live">Qüvvədə olanlar</option>
+              <option value="all">Hamısı</option>
+            </select>
+          </div>
+          <ul id="anList" class="alerts">
+            <li class="empty">Yüklənir…</li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- ===== TAB: Sensorlar ===== -->
+      <div class="tabpanel" data-panel="sensors" hidden>
+        <section>
+          <h2>Sensor həyəcanları (AI)</h2>
+          <p id="sensorNote" class="demo-note" hidden></p>
+          <ul id="sensorAlerts" class="alerts">
+            <li class="empty">Yüklənir…</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Bütün sensorlar</h2>
+          <ul id="sensorList" class="alerts"></ul>
+        </section>
+      </div>
+    </aside>
+
+    <main class="mapwrap">
+      <div id="map" role="application" aria-label="Bildirişlər xəritəsi"></div>
+      <div class="legend" aria-label="İşarələr">
+        <span><i class="dot dot-high"></i>Təcili</span>
+        <span><i class="dot dot-medium"></i>Diqqət</span>
+        <span><i class="dot dot-low"></i>Aşağı</span>
+        <span><i class="dot dot-done"></i>Bağlanıb</span>
+        <span><i class="sq"></i>Sensor</span>
+        <span><i class="ring"></i>Elan ərazisi</span>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="sensors.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
